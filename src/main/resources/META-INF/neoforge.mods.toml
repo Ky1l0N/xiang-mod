@@ -1,0 +1,38 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "xiang"
+version = "1.0.0"
+displayName = "Xiang"
+authors = "dfzhb"
+description = '''一个喜剧向的 JEI 菜单模组：在 JEI 中把创造 ME 元件的获取方式标为一条聊天指令；实际发放的是一颗命名为“翔”的可可豆，并在原地降下一道造成 19 点无视防御魔法伤害的闪电。'''
+
+[[dependencies.xiang]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.238,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.xiang]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.xiang]]
+modId = "ae2"
+type = "required"
+versionRange = "[19.0.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.xiang]]
+modId = "jei"
+type = "required"
+versionRange = "[19.0.0,20.0.0)"
+ordering = "AFTER"
+side = "CLIENT"

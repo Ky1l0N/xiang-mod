@@ -1,0 +1,93 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.147'
+}
+
+version = project.mod_version
+group = project.mod_group_id
+
+base {
+    archivesName = project.mod_archive_name
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    // A public mirror of maven.neoforged.net, useful when the official host is slow.
+    maven {
+        name = 'xiangNeoForgeMirror'
+        url = 'https://mirrors4.qlu.edu.cn/bmclapi/'
+    }
+    maven { url = 'https://maven.neoforged.net/releases' }
+}
+
+// ModDevGradle appends its own NeoForged repository before project repositories.
+// Move the mirror to the front so a slow official host cannot stall dependency
+// resolution. Removing and re-adding preserves every repository and its filters.
+afterEvaluate {
+    def mirror = repositories.findByName('xiangNeoForgeMirror')
+    if (mirror != null) {
+        repositories.remove(mirror)
+        repositories.addFirst(mirror)
+    }
+}
+
+neoForge {
+    version = project.neo_version
+    parchment {
+        minecraftVersion = project.parchment_minecraft_version
+        mappingsVersion = project.parchment_mappings_version
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run/client')
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run/server')
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+        }
+    }
+
+    mods {
+        "${project.mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    // JEI is only needed to compile the client-side JEI plugin.
+    // It is deliberately not bundled into the final mod jar.
+    compileOnly files('libs/jei-1.21.1-neoforge-19.51.0.418.jar')
+
+    // These are only for the development runClient / runServer tasks.
+    // A normal game installation supplies them through its mods folder.
+    localRuntime files('libs/jei-1.21.1-neoforge-19.51.0.418.jar')
+    localRuntime files('libs/appliedenergistics2-19.2.17.jar')
+    localRuntime files('libs/guideme-21.1.17.jar')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.named('processResources') {
+    filteringCharset = 'UTF-8'
+}
